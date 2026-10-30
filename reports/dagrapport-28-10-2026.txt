@@ -1,0 +1,10 @@
+DAGRAPPORT
+Datum: 28-10-2026
+
+Titel: database V2
+Beschrijving: SQLITE
+Leerdoel: databases
+Duur: 67
+
+
+Totaal minuten: 67
