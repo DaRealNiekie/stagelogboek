@@ -183,3 +183,14 @@ func AddReflection(
 
 	return err
 }
+
+func DeleteAllReflections(db *sql.DB) error {
+
+	query := `
+	DELETE FROM reflecties
+	`
+
+	_, err := db.Exec(query)
+
+	return err
+}

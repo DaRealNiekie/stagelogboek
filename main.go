@@ -132,11 +132,30 @@ func main() {
 			)
 
 		case "month":
-			commands.MonthReport(db)
+
+			if len(os.Args) < 4 {
+				fmt.Println("Gebruik: go run . report month <maand>")
+				return
+			}
+
+			maand, err := strconv.Atoi(os.Args[3])
+
+			if err != nil {
+				fmt.Println("Maand moet een getal zijn.")
+				return
+			}
+
+			commands.MonthReport(
+				db,
+				maand,
+			)
 
 		default:
 			fmt.Println("Onbekend rapporttype")
 		}
+
+	case "clear-reflections":
+		commands.ClearReflections(db)
 
 	default:
 		fmt.Println("Onbekend rapporttype")

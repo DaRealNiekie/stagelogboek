@@ -6,6 +6,26 @@ import (
 	"os"
 )
 
+func GetMonthName(maand int) string {
+
+	maanden := map[int]string{
+		1:  "januari",
+		2:  "februari",
+		3:  "maart",
+		4:  "april",
+		5:  "mei",
+		6:  "juni",
+		7:  "juli",
+		8:  "augustus",
+		9:  "september",
+		10: "oktober",
+		11: "november",
+		12: "december",
+	}
+
+	return maanden[maand]
+}
+
 func DayReport(db *sql.DB, datum string) {
 
 	rows, err := db.Query(`
@@ -25,7 +45,10 @@ func DayReport(db *sql.DB, datum string) {
 
 	defer rows.Close()
 
-	bestandsnaam := "reports/dagrapport-" + datum + ".txt"
+	bestandsnaam := fmt.Sprintf(
+		"reports/%s dagrapport.txt",
+		datum,
+	)
 
 	file, err := os.Create(bestandsnaam)
 
@@ -74,7 +97,7 @@ func DayReport(db *sql.DB, datum string) {
 func WeekReport(db *sql.DB, weeknummer int) {
 
 	bestandsnaam := fmt.Sprintf(
-		"reports/weekrapport-week-%d.txt",
+		"reports/week %d weekrapport.txt",
 		weeknummer,
 	)
 
@@ -202,9 +225,13 @@ func WeekReport(db *sql.DB, weeknummer int) {
 	fmt.Println("Weekrapport opgeslagen:", bestandsnaam)
 }
 
-func MonthReport(db *sql.DB) {
+func MonthReport(db *sql.DB, maand int) {
+	maandNaam := GetMonthName(maand)
 
-	bestandsnaam := "reports/maandrapport.txt"
+	bestandsnaam := fmt.Sprintf(
+		"reports/%s maandrapport.txt",
+		maandNaam,
+	)
 
 	file, err := os.Create(bestandsnaam)
 
@@ -226,13 +253,14 @@ func MonthReport(db *sql.DB) {
 	fmt.Fprintln(file, "------------------------------------")
 
 	rows, err := db.Query(`
-		SELECT
-			leerdoel,
-			SUM(duur_minuten)
-		FROM logs
-		GROUP BY leerdoel
-		ORDER BY SUM(duur_minuten) DESC
-	`)
+    SELECT
+        leerdoel,
+        SUM(duur_minuten)
+    FROM logs
+    WHERE substr(datum, 4, 2) = ?
+    GROUP BY leerdoel
+    ORDER BY SUM(duur_minuten) DESC
+`, fmt.Sprintf("%02d", maand))
 
 	if err != nil {
 		fmt.Println(err)
